@@ -12,7 +12,7 @@ import type { World } from '../../sim/types'
 import { AppBar } from '../ui/AppBar'
 import { RadioRow } from '../ui/RadioRow'
 
-function Picker<K extends string>({
+function Picker<K extends string | number>({
   title,
   intro,
   options,
