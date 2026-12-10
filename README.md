@@ -1,32 +1,30 @@
-# React + TypeScript + Vite
+# Jinju Workbench
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Audio-first AI glasses companion app & device simulator. Interactive workbench for testing glasses system states, alerts, and notification behaviors.
 
-Currently, two official plugins are available:
+**🚀 [Live Demo](https://jinju-workbench.netlify.app/)**
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Features
 
-## React Compiler
+- **Companion App Simulator** – Android/iOS phone interface mockups
+- **Device Visualization** – 3D glasses model with LED indicators
+- **Scenario Testing** – Pre-built test cases for audio and notification states
+- **Audio Timeline** – Control and visualize audio playback and routing
+- **Platform Support** – Test across different device configurations
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Development
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev      # Start dev server at localhost:5173
+npm run build    # Build for production
+npm run lint     # Run oxlint checks
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Tech Stack
+
+- React 19 + TypeScript
+- Vite for fast builds
+- Three.js for 3D visualization
+- React Router for navigation
+- Zustand for state management
