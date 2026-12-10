@@ -1,0 +1,2047 @@
+/* ============================================================
+   The companion app — Material Design 3, light.
+
+   Scoped to `.phone` on purpose. The workbench around it stays dark
+   (tokens.css), because the bench is an instrument panel and a dark ground
+   is what makes an emitted LED read as emitted light. The phone inside it
+   is a product, lit like a product. Two palettes, one screen, no bleed:
+   every token below is declared on `.phone`, never on `:root`.
+
+   The palette is a warm neutral tonal ramp rather than M3's default cool
+   grey. Cream reads as an object you own; #FFFFFF reads as a document.
+
+   Contrast is designed in, not checked afterwards. Against --md-surface:
+     on-surface          ~12.3:1
+     on-surface-variant   ~6.1:1
+     outline              4.0:1  (non-text, needs 3:1)
+   ============================================================ */
+
+.phone {
+  /* ---- M3 colour roles (light) ---- */
+  --md-surface: #fdfaf7;
+  --md-surface-container-low: #f6f2ee;
+  --md-surface-container: #efeae5;
+  --md-surface-container-high: #e8e3dc;
+  /* Figma: surfaces/scontainerhighest -- the trailing chevron badge/icon-
+     button chip fill seen across many rows (Gemini/Camera/System nav
+     rows), never previously wired to a token. */
+  --md-surface-container-highest: #e7e2db;
+  /* on-surface/on-surface-variant: real values from the "ANDROID HOME
+     SETTINGS" Figma file (fileKey tuBeW073i4PFExxevDDM1e, node 3:70028,
+     the "Home-Full" component), pulled 2026-09-16 -- noticeably lighter/
+     warmer than the #1a1a19/#4a4642 this used to be. Trialled scoped to
+     Home only first, confirmed correct, then rolled out app-wide (light
+     mode). Dark mode's own block below hasn't been checked against the
+     file yet -- still the pre-existing values. */
+  --md-on-surface: #35322e;
+  --md-on-surface-variant: #63605a;
+  --md-outline: #7b766f;
+  --md-outline-variant: #cdc7c0;
+
+  --md-primary: #1a6dd6;
+  --md-on-primary: #ffffff;
+  --md-primary-container: #d6e3ff;
+  --md-on-primary-container: #001c39;
+
+  /* Figma: secondary/secondarycontainer, secondary/onsecondarycontainer --
+     the pill button on Apps' discovery cards ("Setup required"). */
+  --md-secondary-container: #e8e2d9;
+  --md-on-secondary-container: #55524b;
+
+  --md-error: #b3261e;
+  --md-on-error: #ffffff;
+
+  /* Severity, kept separate from the accent so a warning never reads as a link.
+     These are the LED language translated for a light ground: the hardware
+     hexes in data/led.ts are tuned to be seen glowing in a dark room and are
+     unreadable as ink on cream.
+
+     `--md-warning-solid` is the badge fill; `--md-warning` is the same hue
+     darkened to survive as text. Amber at badge strength is 2.1:1 on cream. */
+  --md-critical: #b3261e;
+  --md-warning-solid: #e08600;
+  --md-warning: #7a5900;
+  --md-success: #1e8e3e;
+  --md-info: #1a6dd6;
+
+  /* The alert CARD never tints -- every severity sits on the same surface as
+     the list rows (checked against Figma's Critical variant directly), so a
+     run of alerts reads as one column, not a stack of coloured slabs. Only
+     the icon BADGE carries colour, and it splits in two families, matching
+     Figma exactly: CRITICAL/WARNING/INFO are a light container tint with a
+     dark icon; FAILURE/SUCCESS are the solid hue with a white icon. */
+  --md-critical-container: #f9e8e6;
+  --md-on-critical-container: #410e0b;
+  --md-warning-container: color-mix(in srgb, var(--md-warning-solid) 16%, var(--md-surface));
+  --md-on-warning-container: var(--md-warning);
+  --md-info-container: var(--md-primary-container);
+  --md-on-info-container: var(--md-on-primary-container);
+
+  /* ---- M3 shape ---- */
+  /* xs/l/full are Glimmer's own values (Corner/extraSmall2, Corner/Large,
+     Corner/Full); s/m/xl aren't in Glimmer's variable set and are filled
+     in from the standard M3 shape scale. */
+  --md-corner-xs: 4px;
+  --md-corner-s: 8px;
+  --md-corner-m: 12px;
+  --md-corner-l: 16px;
+  --md-corner-xl: 28px;
+  --md-corner-full: 1000px;
+
+  /* Glimmer's type family is Google Sans / Google Sans Text, not Roboto.
+     Neither ships as a loadable web font here (not served from
+     fonts.googleapis.com), so the stack falls through to each platform's
+     own Google-Sans-adjacent system face — same reasoning as tokens.css. */
+  --md-font: 'Google Sans Text', 'Google Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif;
+
+  /* ---- layout ---- */
+  width: 380px;
+  flex: none;
+  border-radius: 42px;
+  padding: 8px;
+  background: #0f1216;
+  box-shadow:
+    0 0 0 1px #2a323d,
+    0 24px 60px rgb(0 0 0 / 55%);
+}
+
+.phone-screen {
+  position: relative;
+  height: 780px;
+  border-radius: 34px;
+  overflow: hidden;
+  background: var(--md-surface);
+  color: var(--md-on-surface);
+  font-family: var(--md-font);
+  display: flex;
+  flex-direction: column;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+/* The phone's lock screen -- painted over the app underneath (PhoneFrame.tsx's
+   LockScreen). Same surface/on-surface tokens as every other screen so it
+   reads as Jinju's own companion app, not a borrowed reference-tool skin. */
+.lock-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 64px 20px 28px;
+  background: var(--md-surface-container-low);
+  color: var(--md-on-surface);
+}
+
+.lock-clock {
+  font-family: var(--font-display, var(--md-font));
+  font-size: 56px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.lock-date {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--md-on-surface-variant);
+}
+
+.lock-notifs {
+  width: 100%;
+  margin-top: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lock-notif-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--md-corner-l);
+  background: var(--md-surface-container);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 12%);
+}
+
+.lock-notif-icon {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--md-surface-container-high);
+}
+
+.lock-notif-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.lock-notif-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.lock-notif-sender {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.lock-notif-msg {
+  font-size: 13px;
+  color: var(--md-on-surface-variant);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lock-unlock-btn {
+  margin-top: auto;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+}
+
+.lock-unlock-btn:active {
+  transform: translateY(1px);
+}
+
+.lock-hint {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--md-on-surface-variant);
+}
+
+/* ---------- dark theme ----------
+   Engineering-rail toggle only (phone/theme.ts) -- not a simulated Android
+   setting, no entry in world.settings, doesn't survive a reload. Values
+   below are the real dark Glimmer role mapping, checked against three
+   Figma screens directly (Camera > Video length, Camera > Capture button,
+   Multiple Devices' 2nd-connection state) rather than inverted from the
+   light values: surface, the three surface-container tiers, on-surface,
+   on-surface-variant, outline-variant, and primary/on-primary all came
+   from those pulls. Roles those three screens never exercise (secondary-
+   container, error/critical, warning, success) have no dark screen to
+   check yet -- filled in from the same hue directions as light, same
+   "not Glimmer's own value" honesty tokens.css already uses for shape. */
+.phone[data-theme='dark'] {
+  --md-surface: #111319;
+  --md-surface-container-low: #171a20;
+  --md-surface-container: #1a1d24;
+  --md-surface-container-high: #1d2027;
+  --md-surface-container-highest: #22262e;
+  --md-on-surface: #ced0db;
+  --md-on-surface-variant: #90939e;
+  --md-outline: #8c8f99;
+  --md-outline-variant: #454851;
+
+  --md-primary: #b6c6ee;
+  --md-on-primary: #22355f;
+  --md-primary-container: #304060;
+  --md-on-primary-container: #dbe2ff;
+
+  /* GAP: no dark screen with this row pulled yet -- same relationship to
+     on-surface-variant that the light tokens use. */
+  --md-secondary-container: #33363d;
+  --md-on-secondary-container: #c6c6d0;
+
+  /* GAP: standard GM3 dark error pair, not confirmed against a Figma frame. */
+  --md-error: #ffb4ab;
+  --md-on-error: #690005;
+  --md-critical: #ffb4ab;
+  --md-critical-container: #601410;
+  --md-on-critical-container: #f9dedc;
+
+  /* GAP: same derivation. */
+  --md-warning-solid: #ffb95c;
+  --md-warning: #ffb95c;
+  --md-warning-container: color-mix(in srgb, var(--md-warning-solid) 20%, var(--md-surface));
+  --md-on-warning-container: var(--md-warning);
+  --md-success: #8dd9a0;
+  --md-info: var(--md-primary);
+  --md-info-container: var(--md-primary-container);
+  --md-on-info-container: var(--md-on-primary-container);
+}
+
+/* ---------- status bar + home indicator ---------- */
+
+.status-bar {
+  flex: none;
+  height: 44px;
+  padding: 0 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  color: var(--md-on-surface);
+  position: relative;
+  z-index: 2;
+}
+
+/* The camera cutout. Present because the layout has to survive it: the
+   centred screen title sits below, never behind. */
+.status-bar::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 9px;
+  transform: translateX(-50%);
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #0f1216;
+}
+
+.status-bar .icons {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.status-bar .icons svg {
+  display: block;
+}
+
+.status-bar .off {
+  opacity: 0.3;
+}
+
+/* The status bar doubles as the shade's pull-down handle (it is a button). */
+button.status-bar {
+  width: 100%;
+  font-weight: 600;
+  text-align: left;
+}
+
+.status-bar .clock {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.status-bar .notif-dot {
+  display: flex;
+  color: var(--md-on-surface-variant);
+}
+
+/* ---------- phone notifications (CA "Home notification", spec p165) ----------
+   Built on the lock screen's own card so all three surfaces read as one
+   notification, not three components. */
+.pnotif {
+  align-items: stretch;
+  padding: 0;
+  gap: 0;
+}
+
+.pnotif-open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 4px 12px 14px;
+  text-align: left;
+}
+
+.pnotif-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--md-on-surface);
+}
+
+.pnotif-meta {
+  font-size: 11.5px;
+  color: var(--md-on-surface-variant);
+}
+
+.pnotif-body {
+  font-size: 13px;
+  color: var(--md-on-surface-variant);
+}
+
+.pnotif-dismiss {
+  flex: none;
+  width: 40px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 12px;
+  color: var(--md-on-surface-variant);
+}
+
+.heads-up {
+  position: absolute;
+  top: 48px;
+  left: 10px;
+  right: 10px;
+  z-index: 30;
+  animation: heads-up-in 220ms ease-out;
+}
+
+.heads-up .lock-notif-card {
+  box-shadow: 0 6px 20px rgb(0 0 0 / 18%);
+}
+
+@keyframes heads-up-in {
+  from {
+    transform: translateY(-16px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heads-up {
+    animation: none;
+  }
+}
+
+.shade {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  padding: 44px 12px 16px;
+  background: var(--md-surface-container-low);
+  color: var(--md-on-surface);
+}
+
+.shade-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 6px 12px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.shade-close {
+  display: flex;
+  padding: 6px;
+  color: var(--md-on-surface-variant);
+}
+
+.shade-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+}
+
+.shade-empty {
+  padding: 24px 6px;
+  font-size: 13px;
+  color: var(--md-on-surface-variant);
+}
+
+.home-indicator {
+  flex: none;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.home-indicator::after {
+  content: '';
+  width: 128px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--md-on-surface);
+  opacity: 0.28;
+}
+
+/* ---------- scrolling body ---------- */
+
+.screen {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0 16px 24px;
+  scrollbar-width: none;
+}
+
+.screen::-webkit-scrollbar {
+  display: none;
+}
+
+/* ---------- system confirmation toast ---------- */
+
+.toast {
+  position: absolute;
+  left: 50%;
+  /* Clears the tab bar (80px Android / 82px iOS) + the 22px home
+     indicator below it, both siblings within .phone-screen, plus a
+     real gap -- 34px used to land the toast inside the bar itself,
+     overlapping the Glasses/Gallery labels, found by an actual user
+     walkthrough rather than a screenshot taken without checking against
+     the tab bar's real bounding box. */
+  bottom: 118px;
+  transform: translateX(-50%);
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px 12px 12px;
+  border-radius: 50px;
+  background: var(--md-surface-bright, var(--md-surface-container-low));
+  color: var(--md-on-surface);
+  font-size: 14px;
+  line-height: 20px;
+  white-space: nowrap;
+  box-shadow:
+    0 1px 1.5px rgb(0 0 0 / 30%),
+    0 4px 4px rgb(0 0 0 / 15%);
+  animation: toast-in 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+}
+
+.toast-icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--md-on-surface);
+  color: var(--md-surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.toast-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ---------- the hero ---------- */
+
+/* Generous. The device is the subject of this screen and the list is the index;
+   crowding the hero inverts that, and the extra 40px costs one row of a list
+   that scrolls anyway. */
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 22px 0 30px;
+}
+
+.hero img {
+  width: 250px;
+  max-width: 80%;
+  height: auto;
+  display: block;
+  /* The cutout is a dark frame on transparency. On a cream ground it needs a
+     contact shadow or it looks pasted on rather than photographed. */
+  filter: drop-shadow(0 10px 14px rgb(28 27 26 / 22%));
+  margin-bottom: 22px;
+}
+
+/* ---------- connection states (spec p224-225, ConnectionState.tsx) ---------- */
+
+/* Paired but not live: the real glasses, greyed back. `.hero img`'s shadow is
+   dropped with it -- a contact shadow says "here", and they aren't. */
+.hero img.hero-faded,
+.ios-hero img.hero-faded {
+  filter: grayscale(1);
+  opacity: 0.4;
+}
+
+/* The small pill p225 draws under the glasses -- not the full-width M3
+   button the onboarding screens use. */
+.conn-btn {
+  margin-top: 2px;
+  min-height: 36px;
+  padding: 0 22px;
+  border-radius: var(--md-corner-full);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.1px;
+}
+
+.conn-btn.filled {
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+}
+
+.conn-btn.outlined {
+  border: 1px solid var(--md-outline);
+  color: var(--md-primary);
+}
+
+.conn-caption {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--md-on-surface-variant);
+}
+
+/* Degraded (p224): the whole phone takes a warm tint while "Connection
+   limited" is up -- a state you can read from across a table, not just a card
+   you have to find. Only while it's showing, so gate 1 governs the tint too. */
+.phone-screen:has(.screen[data-conn='degraded']) {
+  background: color-mix(in srgb, var(--md-warning-solid) 9%, var(--md-surface));
+}
+
+.phone[data-platform='ios'] .phone-screen:has(.screen[data-conn='degraded']) {
+  background: color-mix(in srgb, var(--md-warning-solid) 9%, var(--ios-bg));
+}
+
+.hero .brand {
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.19em;
+  text-transform: uppercase;
+  color: var(--md-on-surface);
+}
+
+.hero .status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.25px;
+  color: var(--md-on-surface-variant);
+  margin-top: 5px;
+}
+
+.hero .status svg {
+  display: block;
+  flex: none;
+}
+
+.hero .status .sep {
+  opacity: 0.5;
+  margin: 0 1px;
+}
+
+/* Disconnected is the one row-level severity left -- checked against Figma's
+   battery states directly, low battery tints only the icon (.batt-alert
+   below), never the row or the % text, so there is no 'warning' tone here
+   to match; Figma's icon set has no separate warning-tier battery glyph. */
+.hero .status[data-tone='critical'] {
+  color: var(--md-critical);
+}
+
+/* battery_alert (node 3:69963): #9f442b on the icon alone. */
+.batt-alert {
+  color: #9f442b;
+}
+
+/* The placeholder shown whenever the glasses are not connected.
+   It occupies exactly the height of the product shot, so the list below never
+   jumps as the device connects -- and it refuses to draw a device in a state
+   it is not in. A greyed-out photo would still be a photo of working glasses. */
+.hero .placeholder {
+  height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--md-on-surface-variant);
+  margin-bottom: 14px;
+}
+
+.hero .loading {
+  height: 80px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--md-on-surface-variant);
+  font-size: 14px;
+  margin-bottom: 14px;
+}
+
+/* ---------- top bar ---------- */
+
+.topbar {
+  flex: none;
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  padding: 4px 12px 12px;
+}
+
+.topbar h1 {
+  grid-column: 2;
+  text-align: center;
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* 44px of hit area, 34px of ink. The avatar should look like a small quiet
+   thing and still be tappable while walking. */
+.avatar {
+  grid-column: 3;
+  width: 44px;
+  height: 44px;
+  border: none;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: end;
+}
+
+.avatar::before {
+  content: attr(data-initial);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--md-surface-container-high);
+  color: var(--md-on-surface-variant);
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ---------- M3 list rows ----------
+   The one shared row/list-item system for the whole app -- Home's settings
+   list, every Sub.tsx screen, Tips, System, Device all render through
+   .sgroup/.srow. Ground truth pulled directly from Figma dev mode on the
+   canonical "Home Settings List" component (node 3:69688): a .sgroup is a
+   flex column of .srow cards with a 2px gap between them (not dividers on
+   one continuous card), each row individually backed and radiused, with
+   only the group's first row rounded on top and last row rounded on the
+   bottom. See the definitions below the settings-rows section. */
+
+/* ---------- section labels ---------- */
+
+.section-label {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--md-on-surface-variant);
+  padding: 22px 4px 8px;
+}
+
+/* ---------- quiet action (Home's "Pause announcements") ---------- */
+
+.quiet-action {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 20px 36px;
+  /* Figma's "Settings Button Area" wraps the button in its own 8px top/bottom
+     padding, on top of the list's own 16px top inset below it -- so the gap
+     from this button to the first row is bigger than it looks like it should
+     be from the button alone. */
+  margin-bottom: 16px;
+  border-radius: 28px;
+  background: var(--md-surface-container-high);
+  color: var(--md-on-surface-variant);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  cursor: pointer;
+}
+
+.quiet-action svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* Figma: paused is the same surface and text color as default -- the only
+   difference is a fuller pill (28px -> 60px), the swapped icon, and the copy.
+   No color change; "paused" is not an error or a warning state. */
+.quiet-action.on {
+  border-radius: 60px;
+}
+
+/* ---------- alerts ---------- */
+
+.alerts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+/* Severity is carried by the BADGE, not by the container. Only CRITICAL tints
+   its background; every other type sits on the same surface as the list rows
+   below it, so a run of alerts reads as one quiet column instead of a stack of
+   coloured slabs. That is the spec's call and it is the right one -- if four
+   things are shouting, nothing is.
+
+   The badge carries severity three ways at once: hue, SHAPE (a triangle is not
+   a circle at any level of colour vision), and a visually-hidden severity word.
+   This app inherits its whole vocabulary from coloured hardware LEDs, so
+   colour-only encoding is the one shortcut it cannot afford. */
+/* The card is a container, never a control: it may hold BOTH a tappable body
+   and a dismiss button, and a button inside a button is invalid HTML. So the
+   body is its own button and the x is its sibling. */
+.alert {
+  display: flex;
+  align-items: center;
+  /* Figma's Alert Tile is 28px (--radius/28), a step above the 16px the rest
+     of this app's cards use -- alerts read as a distinct, rounder register. */
+  border-radius: 28px;
+  background: var(--md-surface-container);
+  color: var(--md-on-surface);
+  padding-right: 6px;
+}
+
+/* Flex, not grid: the badge (.lead/.thumbs) needs to center against the
+   FULL height of title+body together, and a two-column grid can only do
+   that by spanning implicit rows with `grid-row: 1 / -1` -- which is not
+   reliable without `grid-template-rows` naming those rows explicitly. That
+   bug is exactly why a two-line alert used to pin its icon to the top.
+   Flex sidesteps it: .txt wraps title+body as one column, so align-items
+   centers the badge against that column's real rendered height, always. */
+.alert .main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  /* 40px badge -- Figma's AlertIcons component (node 7:78395), not the
+     22px glyph this used to be sized for. */
+  gap: 16px;
+  padding: 16px;
+  text-align: left;
+  border: none;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  border-radius: 28px;
+}
+
+button.main {
+  cursor: pointer;
+}
+
+button.main:hover {
+  background: color-mix(in srgb, currentColor 5%, transparent);
+}
+
+/* Figma: every severity's tile sits on the same neutral surface as the rest
+   of the list -- CRITICAL is distinguished by its icon badge alone (a red
+   circle chip), never a tinted card. Checked against the Critical variant
+   directly, not inferred. */
+
+.alert .lead {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+}
+
+.alert .txt {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.alert .t {
+  font-size: 15.5px;
+  line-height: 21px;
+  font-weight: 500;
+  letter-spacing: 0.1px;
+}
+
+.alert .b {
+  font-size: 13.5px;
+  line-height: 19px;
+  letter-spacing: 0.2px;
+  color: var(--md-on-surface-variant);
+  margin-top: 1px;
+}
+
+/* A 48dp hit target that only draws 24dp of ink -- the x should be quiet but
+   must not be a 20px tap. */
+.alert .dismiss {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: none;
+  background: none;
+  border-radius: 50%;
+  color: var(--md-on-surface-variant);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.alert .dismiss:hover {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+/* MEDIA leads with one circular photo, same 40px slot every other severity's
+   badge uses (node 3:70044) -- .lead already centers it, this just shapes it. */
+.alert .thumb {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-size: cover;
+  background-position: center;
+}
+
+/* PROGRESS resolves itself, so it gets no action and no dismiss. */
+.spin {
+  animation: spin 900ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.alert .acts {
+  display: flex;
+  gap: 4px;
+  margin: 8px 0 -8px -14px;
+}
+
+/* M3 text button: 40dp tall inside a 48dp row, full-pill, real padding.
+   The old inline text link measured 107x21 -- below the WCAG 2.5.8 floor and
+   far below a thumb. */
+.btn-text {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: var(--md-corner-full);
+  border: none;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.1px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background-color 120ms ease;
+}
+
+.btn-text:hover {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.btn-text:active {
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}
+
+/* M3 filled button. */
+.btn-filled {
+  min-height: 48px;
+  width: 100%;
+  padding: 0 24px;
+  border-radius: var(--md-corner-full);
+  border: none;
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.1px;
+  cursor: pointer;
+  transition: filter 120ms ease;
+}
+
+.btn-filled:hover {
+  filter: brightness(1.08);
+}
+.btn-filled:disabled {
+  background: color-mix(in srgb, var(--md-on-surface) 12%, transparent);
+  color: color-mix(in srgb, var(--md-on-surface) 38%, transparent);
+  cursor: not-allowed;
+  filter: none;
+}
+
+.btn-outlined {
+  min-height: 48px;
+  width: 100%;
+  padding: 0 24px;
+  border-radius: var(--md-corner-full);
+  border: 1px solid var(--md-outline);
+  background: none;
+  color: var(--md-primary);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* ---------- navigation bar ----------
+   GAP, not Figma: every Home screen variant in the file (Home-WP,
+   Home-Full, Home-GM) has no bottom nav and no icon button on its own app
+   bar -- there's no persistent Glasses/Gallery entry point in the real
+   design at all. This bar is a deliberate workbench-only addition so
+   Gallery stays reachable without hunting for its real entry point (likely
+   the Photo Captures alert card) on every screen. Since there's no Figma
+   nav-bar component to match here, sized to the M3 Navigation Bar spec
+   (80dp container, 24dp icons, 64x32dp pill indicator) instead of guessed. */
+
+.tabs {
+  flex: none;
+  display: flex;
+  height: 80px;
+  padding: 12px 8px 0;
+  background: var(--md-surface-container);
+  border-top: 1px solid var(--md-outline-variant);
+}
+
+.tabs a {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  text-decoration: none;
+  color: var(--md-on-surface-variant);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  padding-top: 2px;
+}
+
+/* The M3 active indicator: a pill behind the icon, not a colour change on it. */
+.tabs .ind {
+  width: 64px;
+  height: 32px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: background-color 140ms ease;
+}
+
+.tabs a.on {
+  color: var(--md-on-surface);
+}
+
+.tabs a.on .ind {
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+}
+
+.tabs .badge {
+  position: absolute;
+  top: -1px;
+  right: 10px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--md-error);
+  color: var(--md-on-error);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  box-shadow: 0 0 0 2px var(--md-surface-container);
+}
+
+/* ---------- top app bar (sub-screens) ---------- */
+
+.appbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 56px;
+  padding: 0 4px 0 4px;
+}
+
+.appbar .back {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: none;
+  color: var(--md-on-surface);
+  cursor: pointer;
+}
+
+.appbar .back:hover {
+  background: color-mix(in srgb, var(--md-on-surface) 8%, transparent);
+}
+
+.appbar h1 {
+  flex: 1;
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.appbar .trailing-action {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  color: var(--md-on-surface);
+  cursor: pointer;
+}
+.appbar .trailing-action:hover {
+  background: color-mix(in srgb, var(--md-on-surface) 8%, transparent);
+}
+
+/* ---------- onboarding ---------- */
+
+.ob {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 24px 28px;
+  display: flex;
+  flex-direction: column;
+  scrollbar-width: none;
+}
+
+.ob::-webkit-scrollbar {
+  display: none;
+}
+
+.ob h1 {
+  font-size: 28px;
+  line-height: 36px;
+  font-weight: 400;
+  letter-spacing: 0;
+  margin-bottom: 12px;
+}
+
+.ob p {
+  font-size: 15px;
+  line-height: 22px;
+  letter-spacing: 0.25px;
+  color: var(--md-on-surface-variant);
+}
+
+.ob .spacer {
+  flex: 1;
+  min-height: 20px;
+}
+
+.ob .actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ob .fineprint {
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--md-on-surface-variant);
+  text-align: center;
+  margin-top: 14px;
+}
+
+/* ---------- pairing ---------- */
+
+.countdown {
+  font-size: 44px;
+  line-height: 1;
+  font-weight: 300;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  color: var(--md-on-surface);
+  text-align: center;
+}
+
+.found {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: var(--md-corner-l);
+  background: var(--md-surface-container);
+  margin: 18px 0 10px;
+}
+
+.found .nm {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.found .sub {
+  font-size: 13px;
+  color: var(--md-on-surface-variant);
+}
+
+/* ---------- gallery ---------- */
+
+.seg-tabs {
+  display: flex;
+  border: 1px solid var(--md-outline);
+  border-radius: var(--md-corner-full);
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+.seg-tabs button {
+  flex: 1;
+  min-height: 40px;
+  border: none;
+  background: none;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--md-on-surface);
+  cursor: pointer;
+}
+
+.seg-tabs button + button {
+  border-left: 1px solid var(--md-outline);
+}
+
+.seg-tabs button[aria-pressed='true'] {
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+
+.tile {
+  position: relative;
+  aspect-ratio: 1;
+  border: none;
+  border-radius: var(--md-corner-s);
+  overflow: hidden;
+  padding: 0;
+  cursor: pointer;
+  background: var(--md-surface-container-high);
+}
+
+.tile .thumb {
+  position: absolute;
+  inset: 0;
+}
+
+.tile .pill {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  background: rgb(28 27 26 / 72%);
+  color: #fff;
+}
+
+.tile .kind {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  color: #fff;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 55%));
+}
+
+.tile .prog {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: rgb(28 27 26 / 25%);
+}
+
+.tile .prog i {
+  display: block;
+  height: 100%;
+  background: var(--md-primary);
+}
+
+/* ---------- settings rows ----------
+   Values are Figma's own tokens, not eyeballed: spacing/small/small-1 (16px)
+   for the row gap and horizontal padding, spacing/extra-small/extra-small-6
+   (12px) for vertical padding, list-top/bottom-rounded-corners (28px / 4px)
+   for the per-position radius, min-h 56px, surfaces/scontainerhigh for the
+   card fill. */
+
+.sgroup {
+  display: flex;
+  flex-direction: column;
+  gap: 2px; /* --list-bottom-padding: the real spacing between cards */
+  margin-bottom: 12px;
+}
+
+.srow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 16px;
+  text-align: left;
+  background: var(--md-surface-container-high);
+  border: none;
+  border-radius: 4px;
+  font-family: inherit;
+  color: var(--md-on-surface);
+  cursor: default;
+  transition: background-color 120ms ease;
+}
+
+/* Per-row-position radius, not a group-level radius + overflow:hidden --
+   Figma rounds each card individually depending on where it sits in the
+   stack. A lone row in a one-row group gets all four corners. */
+.sgroup > .srow:first-child {
+  border-top-left-radius: var(--md-corner-xl);
+  border-top-right-radius: var(--md-corner-xl);
+}
+.sgroup > .srow:last-child {
+  border-bottom-left-radius: var(--md-corner-xl);
+  border-bottom-right-radius: var(--md-corner-xl);
+}
+
+.srow.tappable {
+  cursor: pointer;
+}
+
+.srow.tappable:hover {
+  background: color-mix(in srgb, var(--md-on-surface) 5%, var(--md-surface-container-high));
+}
+.srow.tappable:active {
+  background: color-mix(in srgb, var(--md-on-surface) 10%, var(--md-surface-container-high));
+}
+
+.srow .txt {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Radio picker rows (Wearer LED brightness, Auto-lock). */
+.radio {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--md-outline);
+  position: relative;
+}
+
+.radio.on {
+  border-color: var(--md-on-surface);
+}
+
+.radio.on::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: var(--md-on-surface);
+}
+
+.srow .lbl {
+  display: block;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.srow .sup {
+  display: block;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  color: var(--md-on-surface-variant);
+}
+
+.srow .val {
+  flex: none;
+  font-size: 14px;
+  color: var(--md-on-surface-variant);
+}
+
+.srow .ic {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  color: var(--md-on-surface);
+}
+
+/* A row whose switch also has its own destination screen (Mono audio,
+   Only require one unlock) -- Figma pairs the switch with a small chevron
+   badge and a hairline divider, not a bare icon next to the switch. */
+.trail-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.trail-chevron {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--md-on-surface);
+}
+.trail-divider {
+  flex: none;
+  width: 1px;
+  height: 32px;
+  background: var(--md-outline-variant);
+}
+
+.srow.danger .lbl {
+  color: var(--md-critical);
+}
+
+/* Notifications root's "Spoken Notifications" master switch (node
+   I3:69481;...2086:5759) -- a tinted primary-container card, not a plain
+   .srow, and always full opacity even when the rest of the list dims. */
+.srow.master {
+  background: var(--md-primary-container);
+}
+.srow.master .lbl {
+  color: var(--md-on-primary-container);
+  font-weight: 600;
+}
+
+/* Dims to 32% opacity when Notifications' master switch is off -- Figma
+   shows the rest of the list, not hides it. */
+.notif-dim {
+  opacity: 0.32;
+  pointer-events: none;
+}
+
+.notif-app-icon {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #fff;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.notif-app-icon img {
+  width: 94%;
+  height: 94%;
+  object-fit: contain;
+}
+
+.notif-chips {
+  display: flex;
+  gap: 8px;
+  padding: 10px 4px 4px;
+}
+.notif-chip {
+  border: 1px solid var(--md-outline-variant);
+  border-radius: 8px;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--md-on-surface);
+  background: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.notif-chip.on {
+  background: var(--md-secondary-container, var(--md-surface-container-high));
+  border-color: transparent;
+}
+
+/* M3 switch. 52x32 track, 24 knob when on, 16 when off. */
+.sw {
+  flex: none;
+  width: 52px;
+  height: 32px;
+  border-radius: 999px;
+  border: 2px solid var(--md-outline);
+  background: var(--md-surface-container-high);
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+
+.sw .knob {
+  width: 16px;
+  height: 16px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--md-outline);
+  transition:
+    transform 140ms cubic-bezier(0.2, 0, 0, 1),
+    width 140ms ease,
+    height 140ms ease,
+    background-color 140ms ease;
+}
+
+.sw.on {
+  background: var(--md-primary);
+  border-color: var(--md-primary);
+}
+
+.sw.on .knob {
+  width: 24px;
+  height: 24px;
+  margin-left: 2px;
+  transform: translateX(20px);
+  /* M3 spec: the on-state knob is on-primary, not a hardcoded white --
+     that was invisible against dark mode's pale lavender track (1.71:1,
+     fails the 3:1 floor for UI components). on-primary is white in light
+     mode already, so this changes nothing there; in dark mode it's a
+     dark navy against the light track, 7.06:1. */
+  background: var(--md-on-primary);
+}
+
+/* ---------- a stated gap ---------- */
+
+.gap-note {
+  padding: 18px;
+  border-radius: var(--md-corner-l);
+  background: var(--md-surface-container);
+  color: var(--md-on-surface-variant);
+  font-size: 14px;
+  line-height: 20px;
+  border-left: 3px solid var(--md-outline-variant);
+}
+
+.gap-note strong {
+  color: var(--md-on-surface);
+  font-weight: 500;
+}
+
+/* ---------- confirmation sheet ---------- */
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: rgb(26 26 25 / 42%);
+  display: flex;
+  align-items: flex-end;
+  z-index: 10;
+  animation: fade 160ms ease;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.sheet {
+  width: 100%;
+  background: var(--md-surface-container-low);
+  border-radius: var(--md-corner-xl) var(--md-corner-xl) 0 0;
+  padding: 26px 24px 28px;
+  animation: rise 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(28px);
+  }
+}
+
+.sheet h2 {
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 400;
+  margin-bottom: 14px;
+}
+
+.sheet ul {
+  margin: 0 0 22px;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 14.5px;
+  line-height: 20px;
+  color: var(--md-on-surface-variant);
+}
+
+.sheet-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.btn-filled.danger {
+  background: var(--md-critical);
+}
+
+.fb-legal {
+  font-size: 12.5px;
+  line-height: 17px;
+  color: var(--md-on-surface-variant);
+  margin: -8px 0 20px;
+}
+
+/* ---------- Tips & Support ---------- */
+
+.sys-footer {
+  padding: 18px 8px 8px;
+  font-size: 11.5px;
+  line-height: 18px;
+  color: var(--md-on-surface-variant);
+}
+
+/* Info footer under a radio picker (Camera activation's "Gemini can make
+   mistakes.") -- icon + body text row, not a bordered gap-note box. */
+/* ---------- Apps' discovery cards ----------
+   A distinct card component, not a .srow list -- 32px radius, its own
+   background, a 48px circular app icon, headline-sized title, and an
+   optional pill CTA (node 3:69675's "Card Comp"). */
+
+.app-card-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 8px 12px;
+}
+
+.app-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  border-radius: 32px;
+  background: var(--md-surface-container-high);
+  text-align: left;
+  border: none;
+  font-family: inherit;
+  color: inherit;
+  cursor: default;
+  width: 100%;
+}
+.app-card.tappable {
+  cursor: pointer;
+}
+.app-card.tappable:hover {
+  background: color-mix(in srgb, var(--md-on-surface) 5%, var(--md-surface-container-high));
+}
+
+.app-card-icon {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #fff;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.app-card-icon svg {
+  width: 28px;
+  height: 28px;
+  color: var(--md-primary);
+}
+.app-card-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.app-card-title {
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 600;
+  color: var(--md-on-surface);
+}
+
+.app-card-sup {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--md-on-surface-variant);
+  margin-top: 4px;
+}
+
+.app-card-cta {
+  align-self: flex-end;
+  margin-top: 8px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: none;
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.info-footer {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 20px 8px 8px;
+  color: var(--md-on-surface-variant);
+  font-size: 14px;
+  line-height: 20px;
+}
+.info-footer svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+
+.led-intro {
+  padding: 16px 4px 8px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--md-on-surface-variant);
+}
+
+/* ---------- Camera > Aspect ratio live crop preview ---------- */
+
+.aspect-preview {
+  aspect-ratio: 396 / 297;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: var(--md-corner-xl);
+  background: var(--md-surface-container-high);
+  margin: 8px 0 12px;
+}
+
+.aspect-preview-crop {
+  height: 90%;
+  overflow: hidden;
+  border-radius: 4px;
+  transition: aspect-ratio 160ms ease;
+}
+
+.aspect-preview-crop img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.led-dot {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  /* White needs a line to read against this screen's own cream ground --
+     every other color already has enough contrast on its own. */
+  box-shadow: inset 0 0 0 1.5px var(--md-outline-variant);
+}
+
+/* ---------- send feedback ---------- */
+
+.fb-compose h2 {
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 500;
+  margin: 8px 0 18px;
+}
+
+.fb-label {
+  display: block;
+  font-size: 13px;
+  color: var(--md-on-surface-variant);
+  margin-bottom: 6px;
+}
+
+.fb-textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 110px;
+  padding: 14px;
+  border-radius: var(--md-corner-m);
+  border: 1px solid var(--md-outline-variant);
+  background: var(--md-surface-container-low);
+  color: var(--md-on-surface);
+  font: inherit;
+  font-size: 15px;
+  line-height: 21px;
+}
+
+.fb-textarea:focus-visible {
+  outline: 2px solid var(--md-primary);
+  outline-offset: 1px;
+}
+
+.fb-hint {
+  font-size: 12.5px;
+  color: var(--md-on-surface-variant);
+  margin-top: 8px;
+}
+
+/* ---------- tutorial (full-bleed dark takeover) ---------- */
+
+.tutorial {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  background: #111319;
+  color: #ced0db;
+  border-radius: 34px;
+  overflow: hidden;
+}
+
+.tutorial-close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  z-index: 2;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(255 255 255 / 10%);
+  color: #ced0db;
+  cursor: pointer;
+}
+
+.tutorial-dots {
+  display: flex;
+  gap: 6px;
+  padding: 20px 24px 0;
+}
+
+.tutorial-dots span {
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 18%);
+}
+
+.tutorial-dots span.on {
+  background: #b6c6ee;
+}
+
+.tutorial-body {
+  padding: 16px 24px 0;
+}
+
+.tutorial-body h1 {
+  font-size: 26px;
+  line-height: 32px;
+  font-weight: 500;
+  color: #ced0db;
+  margin-bottom: 10px;
+}
+
+.tutorial-body p {
+  font-size: 15px;
+  line-height: 22px;
+  color: #90939e;
+}
+
+.tutorial-hero {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  object-fit: cover;
+  margin-top: 16px;
+}
+
+/* This screen's own dark-theme primary (#b6c6ee/#304060, node 3:69851) --
+   not the app's usual --md-primary, which is tuned for the light ground
+   everywhere else and would be the wrong color here. */
+.tutorial-cta.btn-filled {
+  margin: 14px 24px 22px;
+  width: calc(100% - 48px);
+  background: #b6c6ee;
+  color: #304060;
+}
+
+/* ---------- Multiple Devices ("Your glasses", node 3:69691) ----------
+   Same warm light theme and tokens as every other screen -- Figma's own
+   frames for this section happen to use the dark Glimmer variable set, but
+   that's not a deliberate "this feature is dark" choice the way Tutorial's
+   lights-off moment is; nothing here calls for a takeover, so it sits in
+   the normal .screen flow like everything else. */
+
+.devices-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 0 24px;
+}
+
+.device-card {
+  border-radius: 32px;
+  padding: 24px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--md-surface-container-high);
+}
+
+.device-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding-left: 8px;
+}
+.device-card-head h2 {
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 400;
+  font-family: inherit;
+  color: var(--md-on-surface);
+}
+.device-card-head button {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: none;
+  background: none;
+  color: var(--md-on-surface-variant);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.device-card-head button:hover {
+  background: color-mix(in srgb, var(--md-on-surface) 8%, transparent);
+}
+
+.device-card-image {
+  width: 100%;
+  max-width: 280px;
+  height: 140px;
+  object-fit: contain;
+  margin: 8px 0;
+}
+
+.device-card-logo {
+  height: 12px;
+  margin-bottom: 16px;
+  opacity: 0.7;
+}
+
+/* Found by an actual browser run, not a code review: the brand SVGs are
+   hard-colored dark (#35322e, correct on the light card) and went nearly
+   illegible on dark mode's dark card -- invert them the same way any
+   dark-on-transparent logo has to when its ground flips. */
+.phone[data-theme='dark'] .device-card-logo {
+  filter: invert(1) brightness(1.8);
+  opacity: 0.85;
+}
+
+.device-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--md-on-surface-variant);
+}
+.device-status svg {
+  width: 18px;
+  height: 18px;
+}
+
+.device-connect-btn {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--md-outline-variant);
+  background: none;
+  color: var(--md-on-surface);
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.device-connect-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* ---------- empty states ---------- */
+
+.empty {
+  padding: 32px 24px;
+  text-align: center;
+  color: var(--md-on-surface-variant);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/* ---------- focus ---------- */
+
+.phone :focus-visible {
+  outline: 3px solid var(--md-primary);
+  outline-offset: 2px;
+  border-radius: var(--md-corner-s);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.grid-hint {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--md-on-surface-variant);
+  margin-bottom: 12px;
+}

@@ -1,0 +1,101 @@
+/* ============================================================
+   Workbench shell — three columns: drivers, the app, the device.
+   ============================================================ */
+
+.workbench {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.stage {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  padding: 28px 40px 40px;
+}
+
+/* No rule under the head -- the reference rail separates zones with space
+   alone (see .rail-band below), not with a drawn line under every group.
+   A generous gap does the same job here without adding a visible edge. */
+.stage-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 36px;
+}
+
+.stage-head h1 {
+  font-size: 17px;
+  letter-spacing: -0.015em;
+  font-weight: 660;
+}
+
+.stage-head .sub {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--fg-dim);
+  letter-spacing: 0.04em;
+}
+
+.stage-cols {
+  display: flex;
+  gap: 56px;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* Phone and glasses split the row evenly with nothing else on stage --
+   both flex:1, so a wider window grows each side equally rather than
+   handing the extra space to one or the other. The phone mockup itself
+   stays a fixed intrinsic width; centering it in its half is the honest
+   version of "this column belongs to the phone." */
+.col--phone {
+  flex: 1;
+  align-items: center;
+}
+
+.col--device {
+  flex: 1;
+  min-width: 340px;
+}
+
+/* All three device-pane sections hidden -- .col--device.col--collapsed
+   (device.css) drops its own flex to none, so .col--phone's flex: 1 above
+   already claims the freed space without a separate modifier here. */
+
+/* The floated group panel (GroupPanel.tsx) -- fixed width, not part of
+   the 50/50 split between phone and glasses; those two keep sharing the
+   remaining space evenly whether or not a panel is open beside them. */
+.group-panel {
+  flex: none;
+  width: 320px;
+  padding: 20px;
+  gap: 4px;
+}
+
+.col > .eyebrow {
+  padding-left: 2px;
+}
+
+@media (max-width: 1180px) {
+  .stage-cols {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .col--device {
+    min-width: 0;
+  }
+  .group-panel {
+    width: auto;
+  }
+}

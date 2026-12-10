@@ -1,0 +1,732 @@
+<title>Jinju Design System</title>
+<meta name="description" content="Live reference of the companion app's Material 3 tokens and components — colors, type, shape, and every shared row/switch/card primitive, rendered with the app's real CSS.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  /* ============================================================
+     Doc chrome — a separate palette from the product being documented.
+     Reuses the product's own primary blue as the one accent (meta-
+     consistent: it IS the token under discussion), on a slightly deeper
+     paper ground than the app's own cream so live swatches visually
+     pop forward off the page.
+     ============================================================ */
+  :root {
+    --doc-bg: #f7f2e9;
+    --doc-bg-raised: #fffdf9;
+    --doc-ink: #211c16;
+    --doc-mid: #6b6154;
+    --doc-faint: #a89d8a;
+    --doc-line: #ddd3c2;
+    --doc-accent: #1a6dd6;
+    --doc-accent-ink: #ffffff;
+    --doc-code-bg: #efe8d9;
+    --swatch-canvas: #fdfaf7; /* == --md-surface, exactly: this box shows the real product surface */
+    --swatch-line: #cdc7c0; /* == --md-outline-variant */
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) {
+      --doc-bg: #17130f;
+      --doc-bg-raised: #1f1a14;
+      --doc-ink: #f1e9db;
+      --doc-mid: #b8ab94;
+      --doc-faint: #746a58;
+      --doc-line: #372f24;
+      --doc-accent: #6fa8ff;
+      --doc-accent-ink: #06192f;
+      --doc-code-bg: #241e16;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme='dark'] {
+    --doc-bg: #17130f;
+    --doc-bg-raised: #1f1a14;
+    --doc-ink: #f1e9db;
+    --doc-mid: #b8ab94;
+    --doc-faint: #746a58;
+    --doc-line: #372f24;
+    --doc-accent: #6fa8ff;
+    --doc-accent-ink: #06192f;
+    --doc-code-bg: #241e16;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--doc-bg);
+    color: var(--doc-ink);
+    font-family: 'IBM Plex Sans', -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 48px 20px 96px;
+  }
+
+  code, .mono {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  }
+
+  /* ---------- header ---------- */
+  header.page {
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--doc-line);
+    margin-bottom: 40px;
+  }
+  .eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--doc-accent);
+    margin: 0 0 10px;
+  }
+  h1.title {
+    font-size: clamp(32px, 6vw, 44px);
+    line-height: 1.08;
+    font-weight: 600;
+    margin: 0 0 12px;
+    text-wrap: balance;
+    letter-spacing: -0.01em;
+  }
+  .dek {
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--doc-mid);
+    max-width: 62ch;
+    margin: 0 0 20px;
+  }
+  .stat-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+  .stat {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--doc-mid);
+  }
+  .stat b {
+    color: var(--doc-ink);
+    font-weight: 600;
+  }
+
+  /* ---------- nav ---------- */
+  nav.toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    margin-bottom: 56px;
+  }
+  nav.toc a {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--doc-mid);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+  }
+  nav.toc a:hover { color: var(--doc-accent); border-color: var(--doc-accent); }
+
+  /* ---------- sections ---------- */
+  section.block { margin-bottom: 64px; scroll-margin-top: 20px; }
+  .block-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 6px;
+  }
+  h2.h {
+    font-size: 22px;
+    font-weight: 600;
+    margin: 0;
+    letter-spacing: -0.005em;
+  }
+  .count {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--doc-faint);
+    white-space: nowrap;
+  }
+  .block-note {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--doc-mid);
+    max-width: 68ch;
+    margin: 0 0 24px;
+  }
+
+  h3.sub {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--doc-mid);
+    margin: 28px 0 14px;
+  }
+  h3.sub:first-of-type { margin-top: 0; }
+
+  /* ---------- color swatches ---------- */
+  .swatch-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+  }
+  .swatch {
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--doc-line);
+    background: var(--doc-bg-raised);
+  }
+  .swatch .chip {
+    height: 56px;
+    border-bottom: 1px solid var(--doc-line);
+  }
+  .swatch .meta {
+    padding: 8px 10px 10px;
+  }
+  .swatch .name {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11.5px;
+    color: var(--doc-ink);
+    display: block;
+    word-break: break-all;
+  }
+  .swatch .hex {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--doc-faint);
+  }
+
+  /* ---------- type scale ---------- */
+  .type-row {
+    display: flex;
+    align-items: baseline;
+    gap: 24px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--doc-line);
+  }
+  .type-row:last-child { border-bottom: none; }
+  .type-sample {
+    color: var(--doc-ink);
+    font-family: var(--md-font, 'Google Sans Text', -apple-system, sans-serif);
+    flex: 1;
+    min-width: 0;
+  }
+  .type-spec {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11.5px;
+    color: var(--doc-faint);
+    text-align: right;
+    white-space: nowrap;
+  }
+  .type-spec b { color: var(--doc-mid); display: block; font-size: 12px; margin-bottom: 2px; }
+
+  /* ---------- shape / spacing ---------- */
+  .shape-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 10px 0;
+  }
+  .shape-box {
+    width: 44px;
+    height: 44px;
+    flex: none;
+    background: var(--doc-accent);
+    opacity: 0.85;
+  }
+  .shape-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--doc-ink);
+  }
+  .shape-label span { color: var(--doc-faint); margin-left: 8px; }
+
+  .space-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 7px 0;
+  }
+  .space-bar { height: 10px; background: var(--doc-accent); opacity: 0.85; }
+  .space-label { font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: var(--doc-mid); }
+
+  /* ---------- component demo canvas ----------
+     Always the real product surface (--md-surface), regardless of the
+     doc page's own theme -- this is showing the product, not the docs. */
+  .demo {
+    background: var(--swatch-canvas);
+    border: 1px solid var(--swatch-line);
+    border-radius: 20px;
+    padding: 18px;
+    margin-bottom: 10px;
+  }
+  .demo-pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+  }
+  .demo-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11.5px;
+    color: var(--doc-faint);
+    margin: 0 0 8px;
+  }
+
+  footer.page {
+    margin-top: 72px;
+    padding-top: 24px;
+    border-top: 1px solid var(--doc-line);
+    font-size: 12.5px;
+    color: var(--doc-faint);
+    line-height: 1.6;
+  }
+  footer.page a { color: var(--doc-accent); }
+
+  @media (max-width: 480px) {
+    .wrap { padding: 32px 16px 64px; }
+    .demo-pair { grid-template-columns: 1fr; }
+  }
+</style>
+
+<!-- ============================================================
+     The product's own stylesheet, verbatim (src/styles/phone.css) --
+     every component below renders with the real rules, not a redrawn
+     approximation. Scoped by the same .phone/.srow/... class names the
+     app itself uses.
+     ============================================================ -->
+<style>
+.phone {
+  --md-surface: #fdfaf7;
+  --md-surface-container-low: #f6f2ee;
+  --md-surface-container: #efeae5;
+  --md-surface-container-high: #e8e3dc;
+  --md-on-surface: #1a1a19;
+  --md-on-surface-variant: #4a4642;
+  --md-outline: #7b766f;
+  --md-outline-variant: #cdc7c0;
+  --md-primary: #1a6dd6;
+  --md-on-primary: #ffffff;
+  --md-primary-container: #d6e3ff;
+  --md-on-primary-container: #001c39;
+  --md-secondary-container: #e8e2d9;
+  --md-on-secondary-container: #55524b;
+  --md-error: #b3261e;
+  --md-on-error: #ffffff;
+  --md-critical: #b3261e;
+  --md-warning-solid: #e08600;
+  --md-warning: #7a5900;
+  --md-success: #1e8e3e;
+  --md-info: #1a6dd6;
+  --md-critical-container: #f9e8e6;
+  --md-on-critical-container: #410e0b;
+  --md-warning-container: color-mix(in srgb, var(--md-warning-solid) 16%, var(--md-surface));
+  --md-on-warning-container: var(--md-warning);
+  --md-info-container: var(--md-primary-container);
+  --md-on-info-container: var(--md-on-primary-container);
+  --md-corner-xs: 4px;
+  --md-corner-s: 8px;
+  --md-corner-m: 12px;
+  --md-corner-l: 16px;
+  --md-corner-xl: 28px;
+  --md-corner-full: 1000px;
+  --md-font: 'Google Sans Text', 'Google Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif;
+  font-family: var(--md-font);
+  color: var(--md-on-surface);
+}
+.appbar { flex: none; display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 4px; }
+.appbar .back { width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: none; background: none; color: var(--md-on-surface); cursor: pointer; }
+.appbar .back:hover { background: color-mix(in srgb, var(--md-on-surface) 8%, transparent); }
+.appbar h1 { flex: 1; font-size: 22px; line-height: 28px; font-weight: 400; letter-spacing: 0; margin: 0; }
+.appbar .trailing-action { width: 48px; height: 48px; border-radius: 50%; border: none; display: flex; align-items: center; justify-content: center; background: none; color: var(--md-on-surface); cursor: pointer; }
+.appbar .trailing-action:hover { background: color-mix(in srgb, var(--md-on-surface) 8%, transparent); }
+.section-label { font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.5px; text-transform: uppercase; color: var(--md-on-surface-variant); padding: 12px 4px 8px; margin: 0; }
+.sgroup { display: flex; flex-direction: column; gap: 2px; }
+.srow { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 56px; padding: 12px 16px; text-align: left; background: var(--md-surface-container-high); border: none; border-radius: 4px; font-family: inherit; color: var(--md-on-surface); cursor: default; transition: background-color 120ms ease; }
+.sgroup > .srow:first-child { border-top-left-radius: var(--md-corner-xl); border-top-right-radius: var(--md-corner-xl); }
+.sgroup > .srow:last-child { border-bottom-left-radius: var(--md-corner-xl); border-bottom-right-radius: var(--md-corner-xl); }
+.srow.tappable { cursor: pointer; }
+.srow.tappable:hover { background: color-mix(in srgb, var(--md-on-surface) 5%, var(--md-surface-container-high)); }
+.srow .txt { min-width: 0; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.srow .lbl { display: block; font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: 0; }
+.srow .sup { display: block; font-size: 14px; line-height: 20px; font-weight: 400; color: var(--md-on-surface-variant); }
+.srow .val { flex: none; font-size: 14px; color: var(--md-on-surface-variant); }
+.srow .ic { flex: none; display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; color: var(--md-on-surface); }
+.srow.danger .lbl { color: var(--md-critical); }
+.srow.master { background: var(--md-primary-container); }
+.srow.master .lbl { color: var(--md-on-primary-container); font-weight: 600; }
+.trail-group { display: flex; align-items: center; gap: 12px; }
+.trail-chevron { flex: none; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--md-on-surface); }
+.trail-divider { flex: none; width: 1px; height: 32px; background: var(--md-outline-variant); }
+.radio { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--md-outline); position: relative; }
+.radio.on { border-color: var(--md-on-surface); }
+.radio.on::after { content: ''; position: absolute; inset: 4px; border-radius: 50%; background: var(--md-on-surface); }
+.sw { flex: none; width: 52px; height: 32px; border-radius: 999px; border: 2px solid var(--md-outline); background: var(--md-surface-container-high); padding: 0; cursor: pointer; display: flex; align-items: center; transition: background-color 140ms ease, border-color 140ms ease; }
+.sw .knob { width: 16px; height: 16px; margin-left: 6px; border-radius: 50%; background: var(--md-outline); transition: transform 140ms cubic-bezier(.2,0,0,1), width 140ms ease, height 140ms ease, background-color 140ms ease; }
+.sw.on { background: var(--md-primary); border-color: var(--md-primary); }
+.sw.on .knob { width: 24px; height: 24px; margin-left: 2px; transform: translateX(20px); background: #fff; }
+.sw:disabled, .sw[aria-disabled='true'] { opacity: 0.45; cursor: default; }
+.btn-text { min-height: 40px; padding: 0 14px; border-radius: var(--md-corner-full); border: none; background: none; color: inherit; font-family: inherit; font-size: 14px; font-weight: 500; letter-spacing: 0.1px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.btn-filled { min-height: 48px; padding: 0 24px; border-radius: var(--md-corner-full); border: none; background: var(--md-primary); color: var(--md-on-primary); font-family: inherit; font-size: 15px; font-weight: 500; letter-spacing: 0.1px; cursor: pointer; }
+.btn-filled.danger { background: var(--md-critical); }
+.btn-filled:disabled { background: color-mix(in srgb, var(--md-on-surface) 12%, transparent); color: color-mix(in srgb, var(--md-on-surface) 38%, transparent); cursor: not-allowed; }
+.btn-outlined { min-height: 48px; padding: 0 24px; border-radius: var(--md-corner-full); border: 1px solid var(--md-outline); background: none; color: var(--md-primary); font-family: inherit; font-size: 15px; font-weight: 500; cursor: pointer; }
+.notif-chip { border: 1px solid var(--md-outline-variant); border-radius: 8px; padding: 6px 14px; font-size: 13px; font-weight: 500; color: var(--md-on-surface); background: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.notif-chip.on { background: var(--md-secondary-container); border-color: transparent; }
+.app-card { display: flex; flex-direction: column; gap: 16px; padding: 16px; border-radius: 32px; background: var(--md-surface-container-high); text-align: left; border: none; font-family: inherit; color: inherit; width: 100%; }
+.app-card-icon { flex: none; width: 48px; height: 48px; border-radius: 50%; background: #fff; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.app-card-icon svg { width: 28px; height: 28px; color: var(--md-primary); }
+.app-card-title { font-size: 24px; line-height: 32px; font-weight: 600; color: var(--md-on-surface); }
+.app-card-sup { font-size: 14px; line-height: 20px; color: var(--md-on-surface-variant); margin-top: 4px; }
+.app-card-cta { align-self: flex-end; margin-top: 8px; padding: 10px 16px; border-radius: 999px; border: none; background: var(--md-secondary-container); color: var(--md-on-secondary-container); font-family: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+.alert { display: flex; align-items: center; border-radius: 28px; background: var(--md-surface-container); color: var(--md-on-surface); padding-right: 6px; }
+.alert .main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 16px; padding: 16px; text-align: left; border: none; background: none; color: inherit; font-family: inherit; border-radius: 28px; }
+.alert .lead { flex: none; display: flex; align-items: center; justify-content: center; width: 40px; }
+.alert .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.alert .t { font-size: 15.5px; line-height: 21px; font-weight: 500; letter-spacing: 0.1px; }
+.alert .b { font-size: 13.5px; line-height: 19px; letter-spacing: 0.2px; color: var(--md-on-surface-variant); margin-top: 1px; }
+.alert .dismiss { flex: none; width: 44px; height: 44px; border: none; background: none; border-radius: 50%; color: var(--md-on-surface-variant); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.badge-icon { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex: none; }
+.gap-note { padding: 18px; border-radius: var(--md-corner-l); background: var(--md-surface-container); color: var(--md-on-surface-variant); font-size: 14px; line-height: 20px; border-left: 3px solid var(--md-outline-variant); }
+.gap-note strong { color: var(--md-on-surface); font-weight: 500; }
+.toast-demo { display: inline-flex; align-items: center; gap: 10px; padding: 12px 16px 12px 12px; border-radius: 50px; background: var(--md-surface-container-low); color: var(--md-on-surface); font-size: 14px; line-height: 20px; box-shadow: 0 1px 1.5px rgb(0 0 0 / 30%), 0 4px 4px rgb(0 0 0 / 15%); }
+.toast-icon { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--md-on-surface); color: var(--md-surface); display: flex; align-items: center; justify-content: center; }
+.toast-icon svg { width: 16px; height: 16px; }
+.sheet-demo { background: var(--md-surface-container-low); border-radius: var(--md-corner-xl); padding: 26px 24px 28px; }
+.sheet-demo h2 { font-size: 22px; line-height: 28px; font-weight: 400; margin: 0 0 14px; }
+.sheet-demo p { color: var(--md-on-surface-variant); font-size: 14px; line-height: 1.45; margin: 10px 0 20px; }
+.sheet-actions { display: flex; gap: 10px; }
+.sheet-actions > * { flex: 1; }
+</style>
+
+<div class="wrap">
+
+  <header class="page">
+    <p class="eyebrow">Reference — live from phone.css</p>
+    <h1 class="title">Jinju Design System</h1>
+    <p class="dek">Every color, type, shape, and component token behind the Jinju companion app's settings UI — rendered with the app's real stylesheet, not redrawn. Warm-cream Material&nbsp;3, sourced from the Glimmer design system in Figma.</p>
+    <div class="stat-row">
+      <span class="stat"><b>24</b> color tokens</span>
+      <span class="stat"><b>6</b> corner radii</span>
+      <span class="stat"><b>9</b> shared components</span>
+      <span class="stat"><b>1</b> theme — light only, by design</span>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <a href="#color">Color</a>
+    <a href="#type">Typography</a>
+    <a href="#shape">Shape &amp; spacing</a>
+    <a href="#rows">Rows &amp; lists</a>
+    <a href="#controls">Switches &amp; controls</a>
+    <a href="#buttons">Buttons &amp; chips</a>
+    <a href="#cards">Cards</a>
+    <a href="#feedback">Feedback</a>
+  </nav>
+
+  <!-- ============================================================ COLOR ============================================================ -->
+  <section class="block" id="color">
+    <div class="block-head"><h2 class="h">Color</h2><span class="count">24 tokens</span></div>
+    <p class="block-note">A warm neutral ramp, not M3's default cool grey — cream reads as an object you own, white reads as a document. Every role below is declared on <code>.phone</code>, never on <code>:root</code>; the workbench chrome around the phone stays a separate dark palette.</p>
+
+    <h3 class="sub">Surface</h3>
+    <div class="swatch-grid">
+      <div class="swatch"><div class="chip" style="background:#fdfaf7"></div><div class="meta"><span class="name">surface</span><span class="hex">#fdfaf7</span></div></div>
+      <div class="swatch"><div class="chip" style="background:#f6f2ee"></div><div class="meta"><span class="name">surface-container-low</span><span class="hex">#f6f2ee</span></div></div>
+      <div class="swatch"><div class="chip" style="background:#efeae5"></div><div class="meta"><span class="name">surface-container</span><span class="hex">#efeae5</span></div></div>
+      <div class="swatch"><div class="chip" style="background:#e8e3dc"></div><div class="meta"><span class="name">surface-container-high</span><span class="hex">#e8e3dc</span></div></div>
+      <div class="swatch"><div class="chip" style="background:#1a1a19"></div><div class="meta"><span class="name">on-surface</span><span class="hex">#1a1a19</span></div></div>
+      <div class="swatch"><div class="chip" style="background:#4a4642"></div><div class="meta"><span class="name">on-surface-variant</span><span class="hex">#4a4642</span></div></div>
+      <div class="swatch"><div class="chip" style="background:#7b766f"></div><div class="meta"><span class="name">outline</span><span class="hex">#7b766f</span></div></div>
+      <div class="swatch"><div class="chip" style="background:#cdc7c0"></div><div class="meta"><span class="name">outline-variant</span><span class="hex">#cdc7c0</span></div></div>
+    </div>
+
+    <h3 class="sub">Primary &amp; secondary</h3>
+    <div class="swatch-grid">
+      <div class="swatch"><div class="chip" style="background:#1a6dd6"></div><div class="meta"><span class="name">primary</span><span class="hex">#1a6dd6</span></div></div>
+      <div class="swatch"><div class="chip" style="background:#ffffff;border-bottom:1px solid var(--doc-line)"></div><div class="meta"><span class="name">on-primary</span><span class="hex">#ffffff</span></div></div>
+      <div class="swatch"><div class="chip" style="background:#d6e3ff"></div><div class="meta"><span class="name">primary-container</span><span class="hex">#d6e3ff</span></div></div>
+      <div class="swatch"><div class="chip" style="background:#001c39"></div><div class="meta"><span class="name">on-primary-container</span><span class="hex">#001c39</span></div></div>
+      <div class="swatch"><div class="chip" style="background:#e8e2d9"></div><div class="meta"><span class="name">secondary-container</span><span class="hex">#e8e2d9</span></div></div>
+      <div class="swatch"><div class="chip" style="background:#55524b"></div><div class="meta"><span class="name">on-secondary-container</span><span class="hex">#55524b</span></div></div>
+    </div>
+
+    <h3 class="sub">Severity — badge only, never the card</h3>
+    <div class="swatch-grid">
+      <div class="swatch"><div class="chip" style="background:#f9e8e6"></div><div class="meta"><span class="name">critical-container</span><span class="hex">#f9e8e6</span></div></div>
+      <div class="swatch"><div class="chip" style="background:#b3261e"></div><div class="meta"><span class="name">critical</span><span class="hex">#b3261e</span></div></div>
+      <div class="swatch"><div class="chip" style="background:#e08600"></div><div class="meta"><span class="name">warning-solid</span><span class="hex">#e08600</span></div></div>
+      <div class="swatch"><div class="chip" style="background:#7a5900"></div><div class="meta"><span class="name">warning (text)</span><span class="hex">#7a5900</span></div></div>
+      <div class="swatch"><div class="chip" style="background:#1e8e3e"></div><div class="meta"><span class="name">success</span><span class="hex">#1e8e3e</span></div></div>
+      <div class="swatch"><div class="chip" style="background:#1a6dd6"></div><div class="meta"><span class="name">info</span><span class="hex">== primary</span></div></div>
+    </div>
+  </section>
+
+  <!-- ============================================================ TYPE ============================================================ -->
+  <section class="block" id="type">
+    <div class="block-head"><h2 class="h">Typography</h2><span class="count">Google Sans Text, system fallback</span></div>
+    <p class="block-note">Neither Google Sans face ships as a loadable web font outside Google's own products, so the app falls through to each platform's Google-Sans-adjacent system face. Sizes below are the real values pulled from Figma dev mode, not a generic M3 scale.</p>
+
+    <div class="type-row">
+      <div class="type-sample" style="font-size:22px;line-height:28px;font-weight:400">App bar title</div>
+      <div class="type-spec"><b>.appbar h1</b>22 / 28 · 400</div>
+    </div>
+    <div class="type-row">
+      <div class="type-sample" style="font-size:24px;line-height:32px;font-weight:600">Card headline</div>
+      <div class="type-spec"><b>.app-card-title</b>24 / 32 · 600</div>
+    </div>
+    <div class="type-row">
+      <div class="type-sample" style="font-size:16px;line-height:24px;font-weight:500">Row label</div>
+      <div class="type-spec"><b>.srow .lbl</b>16 / 24 · 500</div>
+    </div>
+    <div class="type-row">
+      <div class="type-sample" style="font-size:14px;line-height:20px;font-weight:400;color:#4a4642">Row supporting text</div>
+      <div class="type-spec"><b>.srow .sup</b>14 / 20 · 400</div>
+    </div>
+    <div class="type-row">
+      <div class="type-sample" style="font-size:12px;line-height:16px;font-weight:500;letter-spacing:0.5px;text-transform:uppercase;color:#4a4642">Section label</div>
+      <div class="type-spec"><b>.section-label</b>12 / 16 · 500 · caps</div>
+    </div>
+    <div class="type-row">
+      <div class="type-sample" style="font-size:14px;line-height:20px;font-weight:500">Button label</div>
+      <div class="type-spec"><b>.btn-filled</b>15 / auto · 500</div>
+    </div>
+  </section>
+
+  <!-- ============================================================ SHAPE ============================================================ -->
+  <section class="block" id="shape">
+    <div class="block-head"><h2 class="h">Shape &amp; spacing</h2><span class="count">6 radii</span></div>
+    <p class="block-note">Corner radius is per row position, not a group-level clip: a <code>.sgroup</code> is a stack of individually-radiused <code>.srow</code> cards with a 2px gap between them — the first row rounds its top corners, the last rounds its bottom, everything between stays 4px. That pattern (not a guess) came straight out of Figma dev mode.</p>
+
+    <h3 class="sub">Corner radius</h3>
+    <div class="shape-row"><div class="shape-box" style="border-radius:4px"></div><span class="shape-label">xs <span>4px — middle rows in a group</span></span></div>
+    <div class="shape-row"><div class="shape-box" style="border-radius:8px"></div><span class="shape-label">s <span>8px</span></span></div>
+    <div class="shape-row"><div class="shape-box" style="border-radius:12px"></div><span class="shape-label">m <span>12px</span></span></div>
+    <div class="shape-row"><div class="shape-box" style="border-radius:16px"></div><span class="shape-label">l <span>16px — gap-note, found-device card</span></span></div>
+    <div class="shape-row"><div class="shape-box" style="border-radius:22px"></div><span class="shape-label">xl <span>28px — first/last row, sheets</span></span></div>
+    <div class="shape-row"><div class="shape-box" style="border-radius:22px"></div><span class="shape-label">full <span>1000px — pills, switches, chips</span></span></div>
+
+    <h3 class="sub">Spacing scale in use</h3>
+    <div class="space-row"><div class="space-bar" style="width:2px"></div><span class="space-label">2px — gap between stacked .srow cards</span></div>
+    <div class="space-row"><div class="space-bar" style="width:8px"></div><span class="space-label">8px — icon-to-badge inset, chip gaps</span></div>
+    <div class="space-row"><div class="space-bar" style="width:12px"></div><span class="space-label">12px — row vertical padding</span></div>
+    <div class="space-row"><div class="space-bar" style="width:16px"></div><span class="space-label">16px — row gap, row horizontal padding</span></div>
+    <div class="space-row"><div class="space-bar" style="width:24px"></div><span class="space-label">24px — button horizontal padding</span></div>
+  </section>
+
+  <!-- ============================================================ ROWS ============================================================ -->
+  <section class="block" id="rows">
+    <div class="block-head"><h2 class="h">Rows &amp; lists</h2><span class="count">.sgroup / .srow</span></div>
+    <p class="block-note">The one shared row system behind every settings screen in the app — Home's list, System, Device, Camera, Notifications, Gemini all render through these two classes. A row is plain by default; <code>.tappable</code> adds the hover state and pointer cursor.</p>
+
+    <h3 class="sub">Plain group — label only, label + supporting text</h3>
+    <div class="demo">
+      <div class="phone">
+        <div class="sgroup">
+          <div class="srow">
+            <span class="ic">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.7v2.1M12 19.2v2.1M21.3 12h-2.1M4.8 12H2.7M18.6 5.4 17.1 6.9M6.9 17.1 5.4 18.6M18.6 18.6 17.1 17.1M6.9 6.9 5.4 5.4"/></svg>
+            </span>
+            <span class="txt"><span class="lbl">System</span></span>
+          </div>
+          <div class="srow">
+            <span class="ic">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6.1 9.4a5.9 5.9 0 1 1 11.8 0c0 3.2.7 5 1.5 6.1.4.5 0 1.3-.7 1.3H5.3c-.7 0-1.1-.8-.7-1.3.8-1.1 1.5-2.9 1.5-6.1Z"/><path d="M9.9 19.7a2.3 2.3 0 0 0 4.2 0"/></svg>
+            </span>
+            <span class="txt"><span class="lbl">Notifications</span><span class="sup">Version info, updates, reset</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="sub">Tappable, with trailing value</h3>
+    <div class="demo">
+      <div class="phone">
+        <div class="sgroup">
+          <button class="srow tappable">
+            <span class="txt"><span class="lbl">Wearer LED brightness</span></span>
+            <span class="val">Auto</span>
+          </button>
+          <button class="srow tappable">
+            <span class="txt"><span class="lbl">Speech rate</span><span class="sup">Default</span></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="sub">Master switch card — Notifications' primary-tinted row</h3>
+    <div class="demo">
+      <div class="phone">
+        <div class="sgroup">
+          <div class="srow master">
+            <span class="txt"><span class="lbl">Spoken Notifications</span></span>
+            <button class="sw on" role="switch" aria-checked="true"><span class="knob"></span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="sub">Row with chevron badge + divider — a switch that also opens its own screen</h3>
+    <div class="demo">
+      <div class="phone">
+        <div class="sgroup">
+          <div class="srow">
+            <span class="txt"><span class="lbl">Only require one unlock</span></span>
+            <span class="trail-group">
+              <span class="trail-chevron">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg>
+              </span>
+              <span class="trail-divider"></span>
+              <button class="sw on" role="switch" aria-checked="true"><span class="knob"></span></button>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ CONTROLS ============================================================ -->
+  <section class="block" id="controls">
+    <div class="block-head"><h2 class="h">Switches &amp; controls</h2><span class="count">.sw / .radio / .notif-chip</span></div>
+
+    <h3 class="sub">Switch — 52×32 track, 16px knob off / 24px on</h3>
+    <div class="demo">
+      <div class="phone" style="display:flex;gap:24px;align-items:center;padding:4px">
+        <button class="sw" role="switch" aria-checked="false"><span class="knob"></span></button>
+        <button class="sw on" role="switch" aria-checked="true"><span class="knob"></span></button>
+        <button class="sw" role="switch" aria-checked="false" disabled><span class="knob"></span></button>
+      </div>
+    </div>
+
+    <h3 class="sub">Radio — picker rows (Wearer LED brightness, Auto-lock)</h3>
+    <div class="demo">
+      <div class="phone">
+        <div class="sgroup">
+          <button class="srow tappable"><span class="radio on"></span><span class="txt"><span class="lbl">Auto</span></span></button>
+          <button class="srow tappable"><span class="radio"></span><span class="txt"><span class="lbl">Low</span></span></button>
+          <button class="srow tappable"><span class="radio"></span><span class="txt"><span class="lbl">High</span></span></button>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="sub">Chip — Notifications' "Hear notifications from" filter</h3>
+    <div class="demo">
+      <div class="phone" style="display:flex;gap:8px;padding:4px">
+        <button class="notif-chip on">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg>
+          All
+        </button>
+        <button class="notif-chip">Suggested</button>
+        <button class="notif-chip">Turned off</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ BUTTONS ============================================================ -->
+  <section class="block" id="buttons">
+    <div class="block-head"><h2 class="h">Buttons</h2><span class="count">.btn-filled / .btn-outlined / .btn-text</span></div>
+    <div class="demo">
+      <div class="phone" style="display:flex;flex-direction:column;gap:10px;max-width:280px">
+        <button class="btn-filled">Set up Google Translate</button>
+        <button class="btn-filled danger">Unpair</button>
+        <button class="btn-filled" disabled>Send</button>
+        <button class="btn-outlined">Cancel</button>
+        <button class="btn-text">Manage Voice Match</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ CARDS ============================================================ -->
+  <section class="block" id="cards">
+    <div class="block-head"><h2 class="h">Cards</h2><span class="count">.app-card</span></div>
+    <p class="block-note">A distinct object from <code>.srow</code> — 32px radius, its own 48px circular icon, headline-weight title. Used for Apps' discovery cards and Multiple Devices' "Your glasses" list, never for settings rows.</p>
+    <div class="demo">
+      <div class="phone" style="display:flex;flex-direction:column;gap:8px">
+        <div class="app-card">
+          <span class="app-card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5.8h9v6.3h-4.6L5.8 14v-1.9H3.5Z"/><path d="M11.5 11.9h9v6.3h-2.3V20l-2.4-1.8h-4.3Z"/></svg>
+          </span>
+          <div>
+            <div class="app-card-title">Live translate</div>
+            <div class="app-card-sup">Hear real time translation when someone is speaking to you in another language.</div>
+          </div>
+        </div>
+        <div class="app-card">
+          <span class="app-card-icon" style="background:#d6e3ff">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#1a6dd6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.4-7-11a7 7 0 0 1 14 0c0 5.6-7 11-7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>
+          </span>
+          <div>
+            <div class="app-card-title">Turn-by-turn directions</div>
+            <div class="app-card-sup">Google Maps turn-by-turn walking directions, taken to a new level when used with your glasses.</div>
+          </div>
+          <button class="app-card-cta">Setup required</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ FEEDBACK ============================================================ -->
+  <section class="block" id="feedback">
+    <div class="block-head"><h2 class="h">Feedback</h2><span class="count">alert / toast / sheet / gap-note</span></div>
+
+    <h3 class="sub">Alert — severity is the badge, never the card</h3>
+    <div class="demo">
+      <div class="phone" style="display:flex;flex-direction:column;gap:8px">
+        <div class="alert">
+          <button class="main">
+            <span class="lead"><span class="badge-icon" style="background:#f9e8e6;color:#410e0b">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4"/><circle cx="12" cy="17" r=".6" fill="currentColor" stroke="none"/></svg>
+            </span></span>
+            <span class="txt"><span class="t">Battery critically low</span><span class="b">Charge your glasses soon</span></span>
+          </button>
+          <button class="dismiss" aria-label="Dismiss">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="sub">Toast — transient confirmation, ~2.2s</h3>
+    <div class="demo">
+      <div class="phone" style="display:flex;justify-content:center;padding:20px 4px">
+        <div class="toast-demo">
+          <span class="toast-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.1 9.4a5.9 5.9 0 1 1 11.8 0c0 3.2.7 5 1.5 6.1.4.5 0 1.3-.7 1.3H5.3c-.7 0-1.1-.8-.7-1.3.8-1.1 1.5-2.9 1.5-6.1Z"/></svg>
+          </span>
+          Spoken notifications: On
+        </div>
+      </div>
+    </div>
+
+    <h3 class="sub">Gap note — where the spec has a real gap, stated plainly</h3>
+    <div class="demo">
+      <div class="phone">
+        <div class="gap-note"><strong>Not in the spec yet.</strong> The board has a section for Apps, but its screens have not been read into this build.</div>
+      </div>
+    </div>
+
+    <h3 class="sub">Confirm sheet</h3>
+    <div class="demo">
+      <div class="phone">
+        <div class="sheet-demo">
+          <h2>Unpair Stevie&rsquo;s glasses?</h2>
+          <p>You can pair it again later from this screen.</p>
+          <div class="sheet-actions">
+            <button class="btn-outlined">Cancel</button>
+            <button class="btn-filled danger">Unpair</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page">
+    Source: <code>src/styles/phone.css</code> (component rules, verbatim) + <code>src/styles/tokens.css</code> (color values). Component shapes are checked against Figma dev mode node-by-node, not eyeballed — see the comments in phone.css for the exact node each pattern traces to. This page is a snapshot; the file is the source of truth.
+  </footer>
+
+</div>

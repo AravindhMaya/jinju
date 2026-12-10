@@ -1,0 +1,552 @@
+/* ============================================================
+   The iOS design system -- built on Google's own stated policy, not a
+   guess. In 2021 Google announced it was dropping Material Design from
+   its iOS apps in favour of real UIKit/HIG conventions, applying only
+   "light branded touches" on top (Google's own colour, not a parallel
+   custom UI) -- the opposite of Meta's platform-agnostic strategy
+   (one shared look on both OSes), which was tried and rejected for
+   this specifically-Google product in an earlier pass.
+   Source: https://9to5google.com/2021/10/10/google-ios-apps-native/
+
+   Two things carry over from Android on purpose, reusing the exact
+   same component rather than re-implementing it: the "Your Glasses"
+   title's size/position (Android's .topbar grid, not Apple's 34px
+   left-aligned large-title) and the account avatar (phone.css's
+   .avatar, unstyled here -- its --md-* tokens already cascade onto
+   .phone). Everything else -- list/switch/button shape -- is real
+   native iOS, not ported Material.
+
+   No emphasis colour gets invented that Android's own spec doesn't
+   have: Pause Announcements is neutral (Android's .quiet-action is
+   neutral too -- pausing isn't an error/warning), state reads through
+   shape (pill radius), not colour.
+
+   ---- tokens ----
+   --ios-bg          page canvas (systemGroupedBackground)
+   --ios-card        row/group surface (secondarySystemGroupedBackground)
+   --ios-ink         primary text (label)
+   --ios-mid         secondary text (secondaryLabel)
+   --ios-faint       disabled/track grey (quaternaryLabel)
+   --ios-hairline    row divider
+   --ios-accent      Jinju's own brand blue (--md-primary from phone.css)
+                     standing in for Apple's system blue in LIGHT mode --
+                     also the UISwitch "on" fill now (brand-tinted, same
+                     pattern as onTintColor on a real device; stock
+                     systemGreen dropped per user request 2026-09-16).
+                     DARK mode pins the real systemBlue (#0a84ff) instead
+                     of re-deriving from --md-primary's dark value: that's
+                     a pastel Android accent, and a white switch knob on
+                     it fails WCAG's 3:1 UI-component floor (1.7:1) --
+                     see the dark block's own comment. Row icons are
+                     neutral now (--ios-ink, matching the label) -- see
+                     --ios-green below for what's still stock.
+   --ios-green       Still stock systemGreen -- only the battery-charging
+                     glyph uses it now, a status colour rather than a
+                     brand surface.
+   --ios-font        -apple-system stack, so real devices render actual
+                      San Francisco, not a substitute
+
+   ---- components (phone/ui/IOS*.tsx) ----
+   IOSNavBar       title + avatar, Android's position
+   IOSGroup/IOSRow inset grouped list + row (icon, label, chevron)
+   IOSQuietAction  neutral pill button, Android's .quiet-action logic
+   IOSSwitch       native UISwitch shape
+
+   Any new iOS screen should be built from these, same convention as
+   the Android side's AppBar/RadioRow/Switch -- not hand-rolled markup.
+
+   Scoped entirely to .phone[data-platform='ios'] and ios-prefixed
+   classes. Home only so far: see phone/platform.ts.
+   ============================================================ */
+
+.phone[data-platform='ios'] {
+  --ios-bg: #f2f2f7;
+  --ios-card: #ffffff;
+  --ios-ink: #000000;
+  --ios-mid: #6c6c70;
+  --ios-faint: #c6c6c8;
+  --ios-hairline: rgb(60 60 67 / 14%);
+  /* the neutral fill used by the quiet-action pill and a row's pressed
+     state -- systemFill-ish, not one of the surface tokens above. */
+  --ios-fill-quiet: #e5e5ea;
+  --ios-fill-press: #e5e5ea;
+  --ios-tabbar-bg: rgb(249 249 249 / 94%);
+
+  /* Jinju's own brand blue standing in for Apple's #007aff -- the one
+     branded touch, everything else stays stock iOS. */
+  --ios-accent: var(--md-primary, #1a6dd6);
+  --ios-green: #34c759;
+  /* iOS's own systemRed, unbranded -- same reasoning as --ios-green: a
+     disconnected/critical tone is a platform-standard colour, not a
+     Jinju brand one. */
+  --ios-red: #ff3b30;
+
+  --ios-font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+  font-family: var(--ios-font);
+}
+
+/* Engineering-rail dark mode (phone/theme.ts) applies here too -- found
+   missing by testing the combination directly: the toggle flipped
+   data-theme but every token above was declared unconditionally, so the
+   iOS screen silently ignored it. Real iOS dark values (systemBackground/
+   secondarySystemGroupedBackground/label/secondaryLabel/separator in
+   dark), not an inversion of the light ones.
+   --ios-accent DOES need an override here, corrected 2026-09-16: it was
+   re-deriving from --md-primary, which phone.css's dark block sets to
+   #b6c6ee -- a pastel lavender, deliberately desaturated per Android's
+   own Material dark-theme convention (lighter accents reduce eye strain
+   on OLED black). Right for Android, wrong for an iOS switch: a white
+   knob on that pastel track measures 1.7:1 contrast, under WCAG's 3:1
+   floor for UI components (SC 1.4.11) -- the knob nearly disappears into
+   its own track. Apple's real dark-mode systemBlue (#0a84ff) is pinned
+   directly instead: it isn't a lightened version of light mode's blue,
+   it's MORE saturated (Apple intensifies blue in dark mode, the opposite
+   of Android's approach) -- white-on-#0a84ff measures 3.64:1, clearing
+   the floor, and it's what a real device actually shows. */
+.phone[data-platform='ios'][data-theme='dark'] {
+  --ios-bg: #000000;
+  --ios-card: #1c1c1e;
+  --ios-ink: #ffffff;
+  --ios-mid: #8e8e93;
+  --ios-faint: #3a3a3c;
+  --ios-hairline: rgb(255 255 255 / 14%);
+  --ios-fill-quiet: #2c2c2e;
+  --ios-fill-press: rgb(255 255 255 / 6%);
+  --ios-tabbar-bg: rgb(28 28 30 / 94%);
+  --ios-accent: #0a84ff;
+}
+
+.phone[data-platform='ios'] .phone-screen {
+  background: var(--ios-bg);
+  color: var(--ios-ink);
+}
+
+.phone[data-platform='ios'] .status-bar {
+  font-family: var(--ios-font);
+  font-weight: 600;
+}
+
+.ios-battery {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.ios-battery .shell {
+  width: 22px;
+  height: 11px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  padding: 1.5px;
+  opacity: 0.4;
+}
+.ios-battery .shell i {
+  display: block;
+  height: 100%;
+  background: currentColor;
+  border-radius: 1px;
+  opacity: 1;
+}
+.ios-battery .nub {
+  width: 1.5px;
+  height: 4px;
+  background: currentColor;
+  opacity: 0.4;
+  border-radius: 0 1px 1px 0;
+}
+/* Same glyph throughout -- state reads through the fill colour only
+   (shell/nub stay neutral currentColor), matching the real iOS status
+   bar: green while charging, red when critical, never a different icon. */
+.ios-battery.charging .shell i { background: var(--ios-green); }
+.ios-battery.critical .shell i { background: var(--ios-red); }
+
+/* ---------- nav bar -- same position as Android's .topbar (44px /
+   1fr / 44px grid, centred title, avatar right) on purpose: a 34px
+   left-aligned Apple large-title read as its own loud, iOS-specific
+   emphasis that Android's screen never has, the same problem as the
+   blue Pause-Announcements button. Font stays iOS's own (SF Pro,
+   semibold) -- the shared piece is the title's size and position, not
+   the typeface. ---------- */
+.ios-navbar {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  padding: 4px 12px 12px;
+}
+/* 17pt semibold -- UINavigationBar's real standard (non-large) title
+   size. Was 20px, noticeably oversized against real iOS; 34pt large-title
+   is a different, scroll-collapsing style this app doesn't use here. */
+.ios-navbar h1 {
+  grid-column: 2;
+  text-align: center;
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 600;
+  letter-spacing: 0;
+  margin: 0;
+}
+/* same account avatar as Android's TopBar (phone.css's .avatar,
+   unstyled here on purpose -- its --md-* tokens already cascade onto
+   .phone regardless of platform, so it renders identically to Android
+   without needing an iOS override). */
+
+/* sub-screen back button -- same 44px hit area as .avatar, same grid
+   slot (column 1), native iOS chevron instead of Android's AppBar
+   back arrow. */
+.ios-back {
+  grid-column: 1;
+  width: 44px;
+  height: 44px;
+  border: none;
+  padding: 0;
+  background: none;
+  color: var(--ios-accent);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ---------- hero ---------- */
+.ios-hero {
+  padding: 6px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.ios-hero img {
+  width: 210px;
+  height: auto;
+  filter: drop-shadow(0 6px 10px rgb(0 0 0 / 12%));
+  margin-bottom: 8px;
+}
+.ios-hero .brand {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ios-mid);
+}
+.ios-hero .status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  color: var(--ios-mid);
+  margin-top: 4px;
+}
+.ios-hero .status svg { width: 16px; height: 16px; }
+.ios-hero .status .sep { opacity: 0.5; margin: 0 1px; }
+.ios-hero .status[data-tone='critical'] { color: var(--ios-red); }
+
+/* Alerts reuse Android's .alerts/.alert markup (real taxonomy, real
+   severity icons via SeverityBadge -- those already use --md-critical-
+   container etc., left alone on purpose since severity colour is a
+   platform-standard signal, not a brand one) -- re-tinted onto iOS's
+   neutral surface instead of Android's warm-cream card. */
+.phone[data-platform='ios'] .alert {
+  background: var(--ios-card);
+  color: var(--ios-ink);
+}
+.phone[data-platform='ios'] .alert .b {
+  color: var(--ios-mid);
+}
+.phone[data-platform='ios'] .alert .dismiss {
+  color: var(--ios-mid);
+}
+.phone[data-platform='ios'] .alerts {
+  margin: 8px 16px 0;
+}
+
+/* ---------- "quiet action" (Home's Pause Announcements) --------------
+   Matches Android's .quiet-action exactly in spirit: a neutral fill,
+   never the brand accent -- pausing announcements isn't an error or a
+   warning, so it never earns emphasis colour. The only state change is
+   the corner radius (14px -> a fuller pill), same as Android's
+   28px -> 60px move, not a colour swap. */
+.ios-btn {
+  width: calc(100% - 40px);
+  margin: 4px 20px 8px;
+  padding: 12px;
+  border: none;
+  border-radius: 14px;
+  background: var(--ios-fill-quiet);
+  color: var(--ios-mid);
+  font-family: var(--ios-font);
+  font-size: 15px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.ios-btn.paused {
+  border-radius: 999px;
+}
+.ios-btn svg { width: 19px; height: 19px; }
+
+/* ---------- native inset grouped list ---------- */
+.ios-section-label {
+  font-size: 13px;
+  color: var(--ios-mid);
+  padding: 14px 32px 6px;
+}
+/* Shadow + hairline border for definition against the page -- real iOS
+   grouped lists lean on a genuinely subtle #fff-on-#f2f2f7 step alone,
+   which read as too little separation here. This pairing (the same
+   device several of Apple's own card-style surfaces -- Reminders, Notes,
+   Wallet -- use) fixes that without moving off the real card/page colors
+   themselves: no new color family introduced, just a crisper edge on the
+   one that's already there. Both fade to near-nothing in dark mode on
+   purpose: #1c1c1e-on-#000 already has far more contrast than light
+   mode's #fff-on-#f2f2f7 did, so it doesn't need the same help -- and a
+   light-mode shadow strength would look like a glow, not an edge, on a
+   dark card. */
+.ios-group {
+  margin: 8px 16px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--ios-card);
+  border: 0.5px solid rgb(0 0 0 / 6%);
+  box-shadow: 0 2px 5px rgb(0 0 0 / 10%), 0 1px 2px rgb(0 0 0 / 6%);
+}
+.phone[data-platform='ios'][data-theme='dark'] .ios-group {
+  border-color: rgb(255 255 255 / 6%);
+  box-shadow: none;
+}
+.ios-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 44px;
+  padding: 9px 16px;
+  width: 100%;
+  border: none;
+  background: none;
+  font-family: var(--ios-font);
+  color: var(--ios-ink);
+  text-align: left;
+  cursor: pointer;
+}
+.ios-group > .ios-row:not(:last-child) {
+  /* 1px, not the real device's 0.5pt -- a 0.5px box-shadow only renders
+     crisply on a 2x/3x-density screen; at 1x (a typical desktop browser)
+     it anti-aliases down to near-invisible, which is exactly why the
+     dark-mode divider (a subtle white-on-dark line, less forgiving than
+     light mode's dark-on-white one) disappeared entirely. */
+  box-shadow: inset 0 -1px 0 var(--ios-hairline);
+}
+.ios-row:active { background: var(--ios-fill-press); }
+
+/* Neutral, matching the row's own label color -- not a branded or
+   per-category accent. Android's .srow icon+text share one color;
+   reverted back to that after trying real iOS Settings' colored-badge
+   convention (--badge below, kept for IOSRow's `tint` prop in case it's
+   wanted again) -- consistency with Android won out. */
+.ios-row-icon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ios-ink);
+}
+.ios-row-icon svg { width: 20px; height: 20px; }
+
+.ios-row-icon--badge {
+  width: 29px;
+  height: 29px;
+  border-radius: 8px;
+  color: #fff;
+}
+
+.ios-row .txt {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.ios-row .lbl {
+  font-size: 17px;
+  line-height: 22px;
+}
+.ios-row .sup {
+  font-size: 13px;
+  line-height: 16px;
+  color: var(--ios-mid);
+  margin-top: 1px;
+}
+.ios-row .chev {
+  flex: none;
+  color: var(--ios-faint);
+}
+.ios-row .chev svg { width: 13px; height: 13px; }
+
+/* ---------- native UISwitch ---------- */
+.ios-switch {
+  flex: none;
+  width: 51px;
+  height: 31px;
+  border-radius: 999px;
+  border: none;
+  background: var(--ios-faint);
+  padding: 2px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+/* Brand blue, not stock systemGreen -- matches Android's switch accent
+   (see .rswitch/.sw), a real native pattern (onTintColor), just not the
+   default. */
+.ios-switch.on { background: var(--ios-accent); }
+.ios-switch .knob {
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 3px 1px rgb(0 0 0 / 6%), 0 3px 8px rgb(0 0 0 / 18%);
+  transition: transform 160ms ease;
+}
+.ios-switch.on .knob { transform: translateX(20px); }
+
+/* ---------- tab bar: native, flat, brand accent only on the active
+   state -- same "light branded touches" principle as the rest. ---------- */
+.phone[data-platform='ios'] .tabs {
+  background: var(--ios-tabbar-bg);
+  border-top: 1px solid var(--ios-faint);
+  height: 82px;
+  padding-top: 6px;
+}
+.phone[data-platform='ios'] .tabs a {
+  color: var(--ios-mid);
+  font-size: 10px;
+  font-weight: 500;
+  gap: 2px;
+}
+.phone[data-platform='ios'] .tabs a.on { color: var(--ios-accent); }
+.phone[data-platform='ios'] .tabs .ind {
+  width: auto;
+  height: 28px;
+  background: none !important;
+  color: inherit !important;
+}
+
+/* ---------- reused Android structures, re-tinted -----------------
+   Notifications' chips and Apps' cards are bespoke shapes with no iOS
+   primitive equivalent yet -- rather than rebuild them from scratch,
+   the sub-screens below reuse the same markup/classes and this repaints
+   them onto iOS's own neutral palette instead of Android's --md-*
+   warm-cream tokens, so nothing here reads as an Android colour leak. */
+.phone[data-platform='ios'] .gap-note {
+  border-radius: 14px;
+  background: var(--ios-card);
+  color: var(--ios-mid);
+  border-left-color: var(--ios-faint);
+}
+.phone[data-platform='ios'] .gap-note strong { color: var(--ios-ink); }
+
+.phone[data-platform='ios'] .notif-chip {
+  border-color: var(--ios-faint);
+  color: var(--ios-ink);
+  border-radius: 999px;
+}
+.phone[data-platform='ios'] .notif-chip.on {
+  background: var(--ios-accent);
+  color: #fff;
+}
+
+.phone[data-platform='ios'] .app-card {
+  border-radius: 20px;
+  background: var(--ios-card);
+}
+/* A blend, not a literal -- a hardcoded light hover here went near-white
+   even in dark mode (the card's own bg is #1c1c1e, text stays
+   --ios-ink/white), so hovering made the label unreadable. Blending in
+   a touch of --ios-ink themes correctly in both. */
+.phone[data-platform='ios'] .app-card.tappable:hover {
+  background: color-mix(in srgb, var(--ios-ink) 6%, var(--ios-card));
+}
+.phone[data-platform='ios'] .app-card-title { color: var(--ios-ink); }
+.phone[data-platform='ios'] .app-card-sup { color: var(--ios-mid); }
+.phone[data-platform='ios'] .app-card-icon svg { color: var(--ios-accent); }
+.phone[data-platform='ios'] .app-card-cta {
+  background: var(--ios-accent);
+  color: #fff;
+}
+
+/* Fixed dark bubble in both themes on purpose -- like iOS's own volume
+   HUD, a toast doesn't theme with the app; tying it to --ios-ink would
+   flip it white-on-white in dark mode. */
+.phone[data-platform='ios'] .toast {
+  background: #1c1c1e;
+  color: #fff;
+  border-radius: 30px;
+}
+.phone[data-platform='ios'] .toast-icon {
+  background: #fff;
+  color: #1c1c1e;
+}
+
+.phone[data-platform='ios'] .sys-footer {
+  padding: 18px 20px 8px;
+  color: var(--ios-mid);
+}
+
+/* ---------- picker / detail screens (IOSPicker, and the plain info
+   paragraphs several detail screens open with) ---------- */
+.ios-intro {
+  padding: 6px 32px 10px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ios-mid);
+}
+.ios-check {
+  flex: none;
+  color: var(--ios-accent);
+  display: flex;
+  align-items: center;
+}
+.ios-info-footer {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 16px 20px 8px;
+  color: var(--ios-mid);
+  font-size: 13px;
+  line-height: 18px;
+}
+.ios-info-footer svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--ios-mid);
+}
+
+.phone[data-platform='ios'] .aspect-preview {
+  border-radius: 20px;
+  background: var(--ios-card);
+}
+
+/* Feedback compose (TipsFeedbackIOS) -- reuses Android's .fb-* markup,
+   re-tinted onto iOS's palette same as everywhere else in this file. */
+.phone[data-platform='ios'] .fb-label,
+.phone[data-platform='ios'] .fb-hint,
+.phone[data-platform='ios'] .fb-legal {
+  color: var(--ios-mid);
+}
+.phone[data-platform='ios'] .fb-textarea {
+  border-color: var(--ios-faint);
+  background: var(--ios-card);
+  color: var(--ios-ink);
+  border-radius: 14px;
+  font-family: var(--ios-font);
+}
+.phone[data-platform='ios'] .fb-textarea:focus-visible {
+  outline-color: var(--ios-accent);
+}
+.phone[data-platform='ios'] .fb-compose h2 {
+  font-weight: 700;
+}
